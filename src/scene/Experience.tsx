@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { CELESTIAL_BODIES, CelestialBodyData } from '../data/bodies';
@@ -79,13 +79,19 @@ export function Experience({ isInteractiveRoute }: ExperienceProps) {
     });
   }, []);
 
-  const linearAxisGeo = useMemo(() => {
+  const linearAxisLine = useMemo(() => {
     const first = CELESTIAL_BODIES[0].lx - 25;
     const last = CELESTIAL_BODIES[CELESTIAL_BODIES.length - 1].lx + 25;
-    return new THREE.BufferGeometry().setFromPoints([
+    const geo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(first, 0, 0),
       new THREE.Vector3(last, 0, 0),
     ]);
+    const mat = new THREE.LineBasicMaterial({
+      color: '#8da2c8',
+      transparent: true,
+      opacity: 0.25,
+    });
+    return new THREE.Line(geo, mat);
   }, []);
 
   useFrame((_, delta) => {
@@ -136,27 +142,24 @@ export function Experience({ isInteractiveRoute }: ExperienceProps) {
       <Starfield />
 
       {/* Linear & Orbital Trajectory Guides */}
-      {isInteractiveRoute && guidesVisible && exploreMode === 'linear' && (
-        <line geometry={linearAxisGeo}>
-          <lineBasicMaterial color="#8da2c8" transparent opacity={0.25} />
-        </line>
-      )}
+      {isInteractiveRoute && guidesVisible && exploreMode === 'linear' ? (
+        <primitive object={linearAxisLine} />
+      ) : null}
 
-      {isInteractiveRoute &&
-        guidesVisible &&
-        exploreMode === 'orbit' &&
-        orbitLines.map((o) => (
-          <lineLoop key={o.id} geometry={o.geo}>
-            <lineBasicMaterial
-              color={o.isStation ? '#38bdf8' : '#8da2c8'}
-              transparent
-              opacity={
-                selectedBodyId === o.id ? 0.78 : o.isStation ? 0.45 : 0.32
-              }
-              depthWrite={false}
-            />
-          </lineLoop>
-        ))}
+      {isInteractiveRoute && guidesVisible && exploreMode === 'orbit'
+        ? orbitLines.map((o) => (
+            <lineLoop key={o.id} geometry={o.geo}>
+              <lineBasicMaterial
+                color={o.isStation ? '#38bdf8' : '#8da2c8'}
+                transparent
+                opacity={
+                  selectedBodyId === o.id ? 0.78 : o.isStation ? 0.45 : 0.32
+                }
+                depthWrite={false}
+              />
+            </lineLoop>
+          ))
+        : null}
 
       {/* Celestial Bodies */}
       {CELESTIAL_BODIES.map((d) => (
@@ -176,7 +179,7 @@ export function Experience({ isInteractiveRoute }: ExperienceProps) {
           )}
 
           {/* Floating 3D HTML Label (Hidden for selected body & non-interactive routes) */}
-          {isInteractiveRoute && selectedBodyId !== d.id && (
+          {isInteractiveRoute && selectedBodyId !== d.id ? (
             <Html
               position={[0, -d.r - 1.4, 0]}
               center
@@ -199,18 +202,18 @@ export function Experience({ isInteractiveRoute }: ExperienceProps) {
                 {d.n}
               </button>
             </Html>
-          )}
+          ) : null}
         </group>
       ))}
 
       {/* Endurance Centrifuge Spaceship */}
-      {isInteractiveRoute && (
+      {isInteractiveRoute ? (
         <Endurance
           ref={shipRef}
           transitPulseRef={transitPulseRef}
           travelDirRef={travelDirRef}
         />
-      )}
+      ) : null}
 
       <CameraRig
         isInteractiveRoute={isInteractiveRoute}
