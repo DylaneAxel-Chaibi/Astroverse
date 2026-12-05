@@ -25,11 +25,11 @@ interface CameraRigProps {
 }
 
 function shipTargetScale(bodyId: BodyId | null, mode: ExploreMode): number {
-  if (!bodyId) return mode === 'orbit' ? 0.75 : 0.6;
+  if (!bodyId) return mode === 'orbit' ? 0.35 : 0.28;
   const d = CELESTIAL_BODIES.find((b) => b.id === bodyId);
-  if (!d) return 0.25;
-  const diskMult = d.disk ? 1.48 : d.station ? 1.15 : 1.0;
-  return clamp(d.r * 0.036 * diskMult, 0.08, 0.58);
+  if (!d) return 0.1;
+  const diskMult = d.disk ? 1.35 : d.station ? 1.1 : 1.0;
+  return clamp(d.r * 0.014 * diskMult, 0.035, 0.24);
 }
 
 function computeStage(
