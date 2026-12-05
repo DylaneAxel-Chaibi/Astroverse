@@ -63,31 +63,31 @@ function computeStage(
   }
 
   const d = CELESTIAL_BODIES.find((b) => b.id === bodyId)!;
-  const bPos = bodyPositions[bodyId] || new THREE.Vector3(d.lx, 0, 0);
-  const r = d.r;
-  const diskMult = d.disk ? 1.58 : d.station ? 1.25 : 1.0;
-  const dist = r * 2.55 * diskMult * (isMobile ? 1.18 : 1.0);
+const bPos = bodyPositions[bodyId] || new THREE.Vector3(d.lx, 0, 0);
+const r = d.r;
+const diskMult = d.disk ? 1.48 : d.station ? 1.18 : 1.0;
+const dist = r * 2.15 * diskMult * (isMobile ? 1.15 : 1.0);
 
-  if (isMobile) {
-    outShip.set(
-      bPos.x + r * 0.52 * diskMult,
-      bPos.y - r * 0.28,
-      bPos.z + dist * 0.56,
-    );
-    outCamOffset.set(r * 0.16 * diskMult, -r * 0.14, dist * 0.44);
-  } else {
-    const aspectAdj = clamp(aspect / 1.6, 0.75, 1.25);
-    outShip.set(
-      bPos.x + r * 0.86 * diskMult * aspectAdj,
-      bPos.y - r * 0.1,
-      bPos.z + dist * 0.54,
-    );
-    outCamOffset.set(r * 0.22 * diskMult, r * 0.16, dist * 0.46);
-  }
+if (isMobile) {
+  outShip.set(
+    bPos.x + r * 0.48 * diskMult,
+    bPos.y - r * 0.24,
+    bPos.z + dist * 0.62,
+  );
+  outCamOffset.set(r * 0.14 * diskMult, -r * 0.12, dist * 0.38);
+} else {
+  const aspectAdj = clamp(aspect / 1.6, 0.75, 1.25);
+  outShip.set(
+    bPos.x + r * 0.78 * diskMult * aspectAdj,
+    bPos.y - r * 0.08,
+    bPos.z + dist * 0.6,
+  );
+  outCamOffset.set(r * 0.18 * diskMult, r * 0.12, dist * 0.4);
+}
 
-  const sc = shipTargetScale(bodyId, mode);
-  outLimits[0] = Math.max(1.2, sc * 6.5);
-  outLimits[1] = Math.max(45, dist * 3.2);
+const sc = shipTargetScale(bodyId, mode);
+outLimits[0] = Math.max(0.45, sc * 5.5);
+outLimits[1] = Math.max(45, dist * 3.4);
 }
 
 export function CameraRig({
