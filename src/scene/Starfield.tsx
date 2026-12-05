@@ -7,8 +7,9 @@ const TAU = Math.PI * 2;
 
 export function Starfield() {
   const pointsRef = useRef<THREE.Points>(null);
+  const dustRef = useRef<THREE.Points>(null);
 
-  const geometry = useMemo(() => {
+  const { starGeo, dustGeo } = useMemo(() => {
     const N = 8500;
     const positions = new Float32Array(N * 3);
     const colors = new Float32Array(N * 3);
@@ -34,28 +35,56 @@ export function Starfield() {
       }
     }
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    return geo;
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    sGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    // Near-field cosmic micro-dust for spatial velocity parallax
+    const D = 900;
+    const dPos = new Float32Array(D * 3);
+    for (let i = 0; i < D; i++) {
+      dPos[i * 3] = (rand() - 0.5) * 620;
+      dPos[i * 3 + 1] = (rand() - 0.5) * 260;
+      dPos[i * 3 + 2] = (rand() - 0.5) * 420;
+    }
+    const dGeo = new THREE.BufferGeometry();
+    dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+
+    return { starGeo: sGeo, dustGeo: dGeo };
   }, []);
 
   useFrame((_, delta) => {
     if (pointsRef.current) {
-      pointsRef.current.rotation.y += delta * 0.0025;
+      pointsRef.current.rotation.y += delta * 0.002;
+    }
+    if (dustRef.current) {
+      dustRef.current.rotation.y -= delta * 0.004;
     }
   });
 
   return (
-    <points ref={pointsRef} geometry={geometry} frustumCulled={false}>
-      <pointsMaterial
-        size={1.55}
-        sizeAttenuation={false}
-        vertexColors
-        transparent
-        opacity={0.92}
-        depthWrite={false}
-      />
-    </points>
+    <>
+      <points ref={pointsRef} geometry={starGeo} frustumCulled={false}>
+        <pointsMaterial
+          size={1.55}
+          sizeAttenuation={false}
+          vertexColors
+          transparent
+          opacity={0.92}
+          depthWrite={false}
+        />
+      </points>
+
+      <points ref={dustRef} geometry={dustGeo} frustumCulled={false}>
+        <pointsMaterial
+          size={1.1}
+          sizeAttenuation
+          color="#cbd5e1"
+          transparent
+          opacity={0.28}
+          depthWrite={false}
+        />
+      </points>
+    </>
   );
 }

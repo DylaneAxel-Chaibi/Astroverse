@@ -25,11 +25,11 @@ interface CameraRigProps {
 }
 
 function shipTargetScale(bodyId: BodyId | null, mode: ExploreMode): number {
-  if (!bodyId) return mode === 'orbit' ? 0.35 : 0.28;
+  if (!bodyId) return mode === 'orbit' ? 0.34 : 0.26;
   const d = CELESTIAL_BODIES.find((b) => b.id === bodyId);
   if (!d) return 0.1;
-  const diskMult = d.disk ? 1.35 : d.station ? 1.1 : 1.0;
-  return clamp(d.r * 0.014 * diskMult, 0.035, 0.24);
+  const diskMult = d.disk ? 1.35 : d.station ? 1.12 : 1.0;
+  return clamp(d.r * 0.013 * diskMult, 0.032, 0.22);
 }
 
 function computeStage(
@@ -63,31 +63,32 @@ function computeStage(
   }
 
   const d = CELESTIAL_BODIES.find((b) => b.id === bodyId)!;
-const bPos = bodyPositions[bodyId] || new THREE.Vector3(d.lx, 0, 0);
-const r = d.r;
-const diskMult = d.disk ? 1.48 : d.station ? 1.18 : 1.0;
-const dist = r * 2.15 * diskMult * (isMobile ? 1.15 : 1.0);
+  const bPos = bodyPositions[bodyId] || new THREE.Vector3(d.lx, 0, 0);
+  const r = d.r;
+  const diskMult = d.disk ? 1.52 : d.station ? 1.2 : 1.0;
+  // Tighter low-orbit framing so the planet's curved atmospheric limb dominates the backdrop
+  const dist = r * 1.88 * diskMult * (isMobile ? 1.15 : 1.0);
 
-if (isMobile) {
-  outShip.set(
-    bPos.x + r * 0.48 * diskMult,
-    bPos.y - r * 0.24,
-    bPos.z + dist * 0.62,
-  );
-  outCamOffset.set(r * 0.14 * diskMult, -r * 0.12, dist * 0.38);
-} else {
-  const aspectAdj = clamp(aspect / 1.6, 0.75, 1.25);
-  outShip.set(
-    bPos.x + r * 0.78 * diskMult * aspectAdj,
-    bPos.y - r * 0.08,
-    bPos.z + dist * 0.6,
-  );
-  outCamOffset.set(r * 0.18 * diskMult, r * 0.12, dist * 0.4);
-}
+  if (isMobile) {
+    outShip.set(
+      bPos.x + r * 0.44 * diskMult,
+      bPos.y + r * 0.18,
+      bPos.z + dist * 0.68,
+    );
+    outCamOffset.set(r * 0.14 * diskMult, r * 0.12, dist * 0.34);
+  } else {
+    const aspectAdj = clamp(aspect / 1.6, 0.75, 1.25);
+    outShip.set(
+      bPos.x + r * 0.68 * diskMult * aspectAdj,
+      bPos.y + r * 0.22,
+      bPos.z + dist * 0.66,
+    );
+    outCamOffset.set(r * 0.18 * diskMult, r * 0.16, dist * 0.36);
+  }
 
-const sc = shipTargetScale(bodyId, mode);
-outLimits[0] = Math.max(0.45, sc * 5.5);
-outLimits[1] = Math.max(45, dist * 3.4);
+  const sc = shipTargetScale(bodyId, mode);
+  outLimits[0] = Math.max(0.42, sc * 5.2);
+  outLimits[1] = Math.max(45, dist * 3.5);
 }
 
 export function CameraRig({
@@ -110,8 +111,8 @@ export function CameraRig({
     dur: 1.8,
     sPos: new THREE.Vector3(),
     ePos: new THREE.Vector3(),
-    sScale: 0.2,
-    eScale: 0.2,
+    sScale: 0.12,
+    eScale: 0.12,
     sOffset: new THREE.Vector3(),
     eOffset: new THREE.Vector3(),
     lim: [1.5, 450] as [number, number],
@@ -125,7 +126,6 @@ export function CameraRig({
     lookTarget: new THREE.Vector3(),
   });
 
-  // Trigger flight transition whenever target body or explore mode changes
   useEffect(() => {
     const ship = shipRef.current;
     const controls = controlsRef.current;
@@ -185,7 +185,6 @@ export function CameraRig({
     const nav = navRef.current;
     const v = tempVecs.current;
 
-    // Showcase orbit camera for / and /register backdrop routes
     if (!isInteractiveRoute) {
       const angle = t * 0.08;
       camera.position.set(Math.sin(angle) * 68, 20, Math.cos(angle) * 68);
@@ -234,8 +233,8 @@ export function CameraRig({
     }
 
     const sc = ship.scale.x;
-    const hoverY = Math.sin(t * 1.6) * (0.26 * sc);
-    const hoverX = Math.cos(t * 1.1) * (0.16 * sc);
+    const hoverY = Math.sin(t * 1.6) * (0.24 * sc);
+    const hoverX = Math.cos(t * 1.1) * (0.14 * sc);
     ship.position.set(
       v.baseShipPos.x + hoverX,
       v.baseShipPos.y + hoverY,
@@ -253,8 +252,9 @@ export function CameraRig({
 
     if (selectedBodyId) {
       const d = CELESTIAL_BODIES.find((b) => b.id === selectedBodyId)!;
-      const bPos = bodyPositionsRef.current[selectedBodyId] || new THREE.Vector3(d.lx, 0, 0);
-      v.lookTarget.set(bPos.x + d.r * 0.25, bPos.y, bPos.z);
+      const bPos =
+        bodyPositionsRef.current[selectedBodyId] || new THREE.Vector3(d.lx, 0, 0);
+      v.lookTarget.set(bPos.x + d.r * 0.22, bPos.y, bPos.z);
     } else if (exploreMode === 'orbit') {
       v.lookTarget.set(0, 0, 0);
     } else {

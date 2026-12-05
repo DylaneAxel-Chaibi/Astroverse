@@ -195,6 +195,14 @@ export const Endurance = forwardRef<THREE.Group, EnduranceProps>(
             distance={14}
             position={[0, 0, 1.2]}
           />
+          {/* Planetary Albedo Bounce Light onto Hull */}
+<pointLight
+  color="#93c5fd"
+  intensity={0.65}
+  distance={18}
+  position={[0, -2.5, -3.5]}
+/>
+
         </group>
       </group>
     );
